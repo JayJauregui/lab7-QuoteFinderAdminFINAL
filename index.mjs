@@ -20,12 +20,12 @@ app.use(express.urlencoded({ extended: true }));
 
 //setting up database connection pool
 const pool = mysql.createPool({
-    host: "s3lkt7lynu0uthj8.cbetxkdyhwsb.us-east-1.rds.amazonaws.com",
-    user: "yil571kkht6sqhny",
-    password: "rr3befy9nqxees47",
-    database: "uq6us0wk88su4qpi",
+    host: "bbj31ma8tye2kagi.cbetxkdyhwsb.us-east-1.rds.amazonaws.com",
+    user: "uzh0k81imrngx5d0",
+    password: "rx5q791uct6xitvg",
+    database: "hqirh8lbvjhj61j4",
     connectionLimit: 10,
-    // waitForConnection: true
+    waitForConnections: true
 });
 
 const [rowsAuthors] = await pool.query('SELECT authorId, firstName, lastName FROM `authors`')
@@ -34,6 +34,19 @@ const [rowsCategories] = await pool.query('SELECT DISTINCT category FROM `quotes
 app.get('/', (req, res) => {
     res.render('login.ejs')
 });
+// SPOTIFY ACCESS FOR UNRELEATED PROJECT
+//     app.get('/test', async (req, res) =>{
+//     let accessToken = "48027fa6e5ae4e90a670bb831279bbe6"
+
+//     let response = await fetch('https://api.spotify.com/v1/search?q=remaster%2520track%3ADoxy%2520artist%3AMiles%2520Davis&type=album', {
+//         headers: {
+//             Authorization: 'Bearer' + accessToken
+//         }
+//     })
+//     let data = await response.json()
+//     console.log(data);
+//     res.redirect('/')
+// })
 app.post('/attemptLogin', async (req, res) => {
     let username = req.body.username;
     let password = req.body.password;
@@ -177,6 +190,23 @@ app.get('/updateQuote', isUserAuthenticated, async (req,res) =>{
 
     res.render('updateQuote.ejs', {quoteInfo, rowsAuthors, rowsCategories})
 })
+
+app.post('/updateQuote', async (req, res) => {
+    let quoteId = req.body.quoteId;
+    let quote = req.body.quote;
+    let authorId = req.body.authorId;
+    let category = req.body.category;
+    let likes = req.body.likes;
+
+    let sql = `UPDATE quotes
+    SET quote = ?, authorId = ?, category = ?, likes = ?
+    WHERE quoteId = ?`;
+
+    let sqlParams = [quote, authorId, category, likes, quoteId];
+    await pool.query(sql, sqlParams);
+
+    res.redirect('/quotes');
+});
 
 app.get("/dbTest", async (req, res) => {
     try {

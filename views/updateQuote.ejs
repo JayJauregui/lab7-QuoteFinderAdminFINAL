@@ -13,7 +13,9 @@
     <%- include('partials/header.ejs')%>
     <%-include('partials/nav.ejs')%>
     <div class="container" style="width: 80vh">
-        <form class="card m-2 p-2" id="addQuoteForm" action="/addQuote" method="POST">
+        <form class="card m-2 p-2" id="updateQuoteForm" action="/addQuote" method="POST">
+            <input type="hidden" name="quoteId" value="<%=quoteInfo[0].qupteId%>">
+            
             <h1> Add New Quote: </h1>
             <div class="">
                 <div class="row m-1 justify-content-center">
